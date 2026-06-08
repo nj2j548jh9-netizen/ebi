@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>エビファンド | チェリーシュリンプ投資</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&family=Bungee&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --shrimp:#ff3b4e;--shrimp-dark:#c4001a;--paper:#fdf3ee;
+    --ink:#0a0608;--gold:#f5c542;--tank:#0d2b2e;--glass:rgba(120,220,210,.12);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;overflow:hidden;}
+  body{font-family:'Zen Kaku Gothic New',sans-serif;background:var(--ink);color:var(--paper);display:flex;justify-content:center;}
+  #app{width:100%;max-width:480px;height:100dvh;position:relative;
+    background:radial-gradient(circle at 50% 0%,#163d40,var(--tank) 60%,#050f10);
+    display:flex;flex-direction:column;overflow:hidden;}
+  #app::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.05;z-index:50;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+  header{padding:12px 18px 8px;text-align:center;position:relative;z-index:10;border-bottom:1px solid var(--glass);}
+  header .logo{font-family:'Bungee',cursive;font-size:24px;letter-spacing:1px;color:var(--shrimp);
+    text-shadow:2px 2px 0 var(--shrimp-dark),0 0 18px rgba(255,59,78,.5);}
+  header .logo span{color:var(--gold);text-shadow:2px 2px 0 #a07800;}
+  header .sub{font-size:9px;letter-spacing:4px;color:#7fd4c8;margin-top:2px;font-weight:700;}
+
+  #stage{flex:1;position:relative;overflow:hidden;}
+  #cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#04181a;}
+  #work{display:none;}
+  #fallback{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:30px;background:radial-gradient(circle at 50% 40%,#16494d,#06181a);}
+  #fallback .ico{font-size:54px;animation:float 3s ease-in-out infinite;}
+  @keyframes float{0%,100%{transform:translateY(0) rotate(-4deg);}50%{transform:translateY(-12px) rotate(4deg);}}
+  #fallback p{font-size:13px;line-height:1.7;color:#bfe9e2;max-width:260px;}
+
+  #zones{position:absolute;inset:0;z-index:5;}
+  .zone{position:absolute;display:flex;align-items:center;justify-content:center;
+    font-family:'Bungee',cursive;font-size:clamp(24px,10vw,46px);color:rgba(255,255,255,.9);
+    border:2px solid rgba(245,197,66,.4);background:rgba(13,43,46,.12);
+    text-shadow:0 2px 8px rgba(0,0,0,.7);transition:background .15s,box-shadow .15s,border-color .15s;}
+  .zone .n{pointer-events:none;}
+  .zone .bar{position:absolute;bottom:3px;left:6%;width:88%;height:4px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;}
+  .zone .bar i{display:block;height:100%;width:0%;background:var(--shrimp);transition:width .12s;}
+  .zone.lead{border-color:var(--shrimp);box-shadow:inset 0 0 26px rgba(255,59,78,.45);background:rgba(255,59,78,.16);}
+  .zone.locked{border-color:var(--gold);box-shadow:inset 0 0 30px rgba(245,197,66,.55);background:rgba(245,197,66,.2);}
+
+  #scanline{position:absolute;left:0;right:0;height:3px;z-index:7;background:linear-gradient(90deg,transparent,var(--gold),transparent);box-shadow:0 0 16px var(--gold);opacity:.8;animation:scan 3.4s linear infinite;}
+  @keyframes scan{0%{top:0}100%{top:100%}}
+  .badge{position:absolute;top:10px;right:10px;z-index:11;background:var(--shrimp);color:#fff;font-size:9px;font-weight:900;padding:4px 9px;border-radius:20px;letter-spacing:1px;box-shadow:0 0 12px rgba(255,59,78,.6);animation:rec 1.4s steps(2) infinite;}
+  @keyframes rec{50%{opacity:.35;}}
+  #sens{position:absolute;top:10px;left:10px;z-index:11;background:rgba(5,15,16,.7);padding:5px 8px;border-radius:8px;font-size:9px;color:#9fe;display:none;}
+  #sens input{width:80px;vertical-align:middle;}
+
+  #panel{position:relative;z-index:10;padding:10px 16px 16px;background:linear-gradient(180deg,rgba(5,15,16,.4),#040c0d);border-top:2px solid var(--shrimp-dark);}
+  #readout{display:flex;justify-content:center;gap:10px;margin-bottom:5px;}
+  .dig{width:54px;height:68px;border-radius:8px;background:#180405;border:2px solid #3a0a0f;display:flex;align-items:center;justify-content:center;font-family:'Bungee',monospace;font-size:40px;color:var(--shrimp);text-shadow:0 0 12px rgba(255,59,78,.8);box-shadow:inset 0 0 18px rgba(255,59,78,.15);}
+  .dig.empty{color:#3a0a0f;text-shadow:none;}
+  .dig.fill{animation:pop .35s ease;}
+  @keyframes pop{0%{transform:scale(.4) rotate(-8deg);}60%{transform:scale(1.18);}100%{transform:scale(1);}}
+  #status{text-align:center;font-size:12px;letter-spacing:1px;color:#7fd4c8;font-weight:700;min-height:18px;}
+  #result{margin-top:8px;text-align:center;display:none;animation:rise .5s ease;}
+  @keyframes rise{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
+  #result .label{font-size:10px;letter-spacing:4px;color:var(--gold);}
+  #result .code{font-family:'Bungee',cursive;font-size:30px;color:var(--paper);letter-spacing:3px;}
+  #result .stock{font-size:14px;font-weight:700;color:#7fd4c8;margin-top:2px;}
+  #result .ex{font-size:11px;color:#88a;margin-top:2px;}
+  #controls{display:flex;gap:8px;margin-top:10px;}
+  button.act{flex:1;padding:12px 0;border:none;border-radius:10px;font-weight:900;font-family:inherit;font-size:13px;letter-spacing:1px;cursor:pointer;transition:transform .1s,filter .1s;}
+  button.act:active{transform:translateY(2px);}
+  #startBtn{background:var(--shrimp);color:#fff;box-shadow:0 4px 0 var(--shrimp-dark);}
+  #drawBtn{background:var(--gold);color:#3a2a00;box-shadow:0 4px 0 #a07800;}
+  #resetBtn{background:#1d3a3d;color:#9fe;box-shadow:0 4px 0 #0b1f21;}
+  button.act:disabled{opacity:.4;filter:grayscale(.6);box-shadow:none;}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo">🦐 EBI <span>FUND</span></div>
+    <div class="sub">CHERRY SHRIMP · RED TRACKING</div>
+  </header>
+
+  <div id="stage">
+    <video id="cam" autoplay playsinline muted></video>
+    <canvas id="work"></canvas>
+    <div id="fallback">
+      <div class="ico">🦐📷</div>
+      <p>水槽にカメラを向けてください。0〜9のマスにエサを置かず、チェリーシュリンプが<b>最初に入ったマス</b>を自動で検出します。</p>
+    </div>
+    <div id="scanline" style="display:none;"></div>
+    <div id="zones"></div>
+    <div class="badge" id="recBadge" style="display:none;">● REC</div>
+    <div id="sens">赤感度<br><input type="range" id="sensR" min="5" max="40" value="16"></div>
+  </div>
+
+  <div id="panel">
+    <div id="readout">
+      <div class="dig empty">-</div><div class="dig empty">-</div>
+      <div class="dig empty">-</div><div class="dig empty">-</div>
+    </div>
+    <div id="status">START を押してカメラを起動</div>
+    <div id="result">
+      <div class="label">本日の指定銘柄</div>
+      <div class="code" id="resCode">----</div>
+      <div class="stock" id="resName"></div>
+      <div class="ex" id="resEx"></div>
+    </div>
+    <div id="controls">
+      <button class="act" id="startBtn">📷 START</button>
+      <button class="act" id="drawBtn" disabled>🦐 抽選開始</button>
+      <button class="act" id="resetBtn" disabled>↺ RESET</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const cam=document.getElementById('cam');
+const work=document.getElementById('work');
+const wctx=work.getContext('2d',{willReadFrequently:true});
+const zonesEl=document.getElementById('zones');
+const digits=[...document.querySelectorAll('.dig')];
+const statusEl=document.getElementById('status');
+const scanline=document.getElementById('scanline');
+const recBadge=document.getElementById('recBadge');
+const sensBox=document.getElementById('sens');
+const sensR=document.getElementById('sensR');
+const startBtn=document.getElementById('startBtn');
+const drawBtn=document.getElementById('drawBtn');
+const resetBtn=document.getElementById('resetBtn');
+const result=document.getElementById('result');
+
+const COLS=5, ROWS=2;
+const GRID_TOP=0.10, GRID_H=0.80;
+let zoneEls=[];
+let picked=[];
+let started=false;
+let drawing=false;
+
+function buildZones(){
+  zonesEl.innerHTML='';zoneEls=[];
+  for(let i=0;i<COLS*ROWS;i++){
+    const r=Math.floor(i/COLS),c=i%COLS;
+    const z=document.createElement('div');
+    z.className='zone';
+    z.style.width=(100/COLS)+'%';
+    z.style.height=(GRID_H/ROWS*100)+'%';
+    z.style.left=(c*100/COLS)+'%';
+    z.style.top=(GRID_TOP*100 + r*(GRID_H/ROWS*100))+'%';
+    z.innerHTML=`<span class="n">${i}</span><span class="bar"><i></i></span>`;
+    zonesEl.appendChild(z);
+    zoneEls.push(z);
+  }
+}
+buildZones();
+
+function analyzeFrame(){
+  const W=work.width,H=work.height;
+  let img;
+  try{ wctx.drawImage(cam,0,0,W,H); img=wctx.getImageData(0,0,W,H).data; }
+  catch(e){ return null; }
+  const counts=new Array(COLS*ROWS).fill(0);
+  const bandTop=GRID_TOP*H, bandH=GRID_H*H;
+  const cellW=W/COLS, cellH=bandH/ROWS;
+  const thresh=parseInt(sensR.value,10);
+  for(let y=0;y<H;y++){
+    if(y<bandTop||y>=bandTop+bandH) continue;
+    const row=Math.floor((y-bandTop)/cellH);
+    if(row<0||row>=ROWS) continue;
+    for(let x=0;x<W;x++){
+      const i=(y*W+x)*4;
+      const r=img[i],g=img[i+1],b=img[i+2];
+      if(r>90 && r-g>thresh && r-b>thresh){
+        const col=Math.floor(x/cellW);
+        const idx=row*COLS+col;
+        if(idx>=0&&idx<counts.length) counts[idx]++;
+      }
+    }
+  }
+  return counts;
+}
+
+let rafId=null;
+const ENTRY_PIXELS=140;
+function startDigitCapture(){
+  let resolved=false;
+  const tick=()=>{
+    if(resolved||!drawing) return;
+    const counts=analyzeFrame();
+    if(counts){
+      let max=0,maxIdx=-1;
+      counts.forEach((c,i)=>{
+        const pct=Math.min(100, c/ENTRY_PIXELS*100);
+        zoneEls[i].querySelector('.bar i').style.width=pct+'%';
+        if(c>max){max=c;maxIdx=i;}
+      });
+      zoneEls.forEach((z,i)=>z.classList.toggle('lead', i===maxIdx && max>20));
+      if(max>=ENTRY_PIXELS){
+        resolved=true;
+        lockDigit(maxIdx);
+        return;
+      }
+    }
+    rafId=requestAnimationFrame(tick);
+  };
+  rafId=requestAnimationFrame(tick);
+}
+
+function lockDigit(idx){
+  zoneEls.forEach(z=>{z.classList.remove('lead');z.querySelector('.bar i').style.width='0%';});
+  zoneEls[idx].classList.add('locked');
+  setTimeout(()=>zoneEls[idx].classList.remove('locked'),900);
+  picked.push(idx);
+  const d=digits[picked.length-1];
+  d.textContent=idx;d.classList.remove('empty');d.classList.add('fill');
+  setTimeout(()=>d.classList.remove('fill'),350);
+  if(picked.length<4){
+    statusEl.textContent=`${picked.length}桁目=${idx} 確定！ 次のエビを待っています…`;
+    setTimeout(startDigitCapture,1200);
+  }else{
+    drawing=false;
+    finish();
+  }
+}
+
+function startDraw(){
+  if(picked.length>0) reset(true);
+  drawing=true;
+  drawBtn.disabled=true;
+  statusEl.textContent='🦐 最初にマスへ入ったエビを検出中…';
+  startDigitCapture();
+}
+
+const stocks={
+  "7203":["トヨタ自動車","東証プライム"],"6758":["ソニーグループ","東証プライム"],
+  "9984":["ソフトバンクグループ","東証プライム"],"6861":["キーエンス","東証プライム"],
+  "8306":["三菱UFJフィナンシャル・グループ","東証プライム"],"9432":["日本電信電話(NTT)","東証プライム"],
+  "7974":["任天堂","東証プライム"],"6098":["リクルートHD","東証プライム"],
+  "4502":["武田薬品工業","東証プライム"],"8035":["東京エレクトロン","東証プライム"],
+  "9433":["KDDI","東証プライム"],"6501":["日立製作所","東証プライム"],
+  "7267":["本田技研工業","東証プライム"],"4063":["信越化学工業","東証プライム"],
+  "8058":["三菱商事","東証プライム"]
+};
+
+function finish(){
+  const code=picked.join('');
+  result.style.display='block';
+  document.getElementById('resCode').textContent=code;
+  if(stocks[code]){
+    document.getElementById('resName').textContent='📈 '+stocks[code][0];
+    document.getElementById('resEx').textContent=stocks[code][1]+' ／ この銘柄に投資！';
+    statusEl.textContent='⭐ 上場銘柄ヒット！';
+  }else{
+    document.getElementById('resName').textContent='該当する上場銘柄なし';
+    document.getElementById('resEx').textContent='証券コード '+code+'（再抽選 or 別企画で活用）';
+    statusEl.textContent='エビの選択、確定！';
+  }
+}
+
+function reset(silent){
+  drawing=false;
+  if(rafId) cancelAnimationFrame(rafId);
+  picked=[];
+  digits.forEach(d=>{d.textContent='-';d.classList.add('empty');});
+  zoneEls.forEach(z=>{z.classList.remove('lead','locked');z.querySelector('.bar i').style.width='0%';});
+  result.style.display='none';
+  drawBtn.disabled=!started;
+  if(!silent) statusEl.textContent='もう一度「抽選開始」を押してください';
+}
+resetBtn.addEventListener('click',()=>reset(false));
+drawBtn.addEventListener('click',startDraw);
+
+startBtn.addEventListener('click',async()=>{
+  startBtn.disabled=true;startBtn.textContent='起動中…';
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
+    cam.srcObject=stream;
+    await cam.play();
+    const w=200, h=Math.round(200*((cam.videoHeight/cam.videoWidth)||0.75));
+    work.width=w; work.height=h;
+    document.getElementById('fallback').style.display='none';
+    sensBox.style.display='block';
+  }catch(e){
+    cam.style.display='none';
+    document.getElementById('fallback').style.display='flex';
+    statusEl.textContent='カメラが使えません';
+  }
+  started=true;
+  scanline.style.display='block';recBadge.style.display='block';
+  drawBtn.disabled=false;resetBtn.disabled=false;
+  startBtn.textContent='📷 LIVE';
+  statusEl.textContent='水槽に向けて「🦐 抽選開始」を押す';
+});
+</script>
+</body>
+</html>
